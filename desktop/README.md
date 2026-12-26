@@ -39,6 +39,8 @@ make -j4
 
 运行 `make install PREFIX="/目标目录"` 会把桌面程序安装到 `bin/vtepilot`，并将样式表、Shell 钩子和后端脚本安装到 `share/vtepilot/`。使用项目本地 VTE 运行库构建时，还会安装 `lib/vtepilot/libvte-2.91-gtk4.so.0`。移动时请保留这些目录的相对位置。如需在其他机器上编译，可用 `make dist` 打包源码。
 
+对外分发时请保留 `share/vtepilot/` 中的许可文件。若安装包包含上述 VTE 动态库，还需按[第三方许可声明](../THIRD_PARTY_NOTICES.md#分发桌面版)提供与该库对应的源码。
+
 ## 聊天
 
 | 操作 | 用法 |

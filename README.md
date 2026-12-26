@@ -21,6 +21,8 @@ vtepilot 是一款 Linux 终端 AI 助手。你可以在终端旁提问，核对
 
 省略 `PREFIX` 时默认安装到 `/usr/local`。程序位于 `bin/`，共用资源位于 `share/vtepilot/`。安装不会改写 Shell 或终端配置。运行 `make dist` 可生成源码包 `build/vtepilot-source.tar.gz`。
 
+vtepilot 采用 [MIT 许可证](LICENSE)。[第三方许可声明](THIRD_PARTY_NOTICES.md)列出了桌面版、TUI 和后端的依赖及再分发注意事项。源码包和两版安装目录都包含这些声明及 `licenses/` 下的许可原文，安装后可在 `share/vtepilot/` 查阅。
+
 ## 离线试用
 
 如果本机有 Node.js，编译完成后就可以用[示例插件](examples/plugin.mjs)试用，无需 Docker、模型或 API Key。以下命令在仓库根目录运行。仅编译了 TUI 时，将 `./vtepilot` 换成 `./vtepilot-tui`。

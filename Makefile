@@ -12,7 +12,13 @@ LAUNCHERS := agents/container agents/bwrap agents/distrobox
 TEMPLATES := config.example.json examples/deepseek.json examples/llama-cpp.json \
              examples/unsloth.json examples/fastflowlm.json examples/ollama.json \
              examples/bwrap.json examples/distrobox.json
-DATA := shell/bash.rc shell/zsh/.zshenv shell/zsh/.zshrc \
+LICENSE_FILES := LICENSE THIRD_PARTY_NOTICES.md \
+                 licenses/md4c.md licenses/jsoncpp.txt licenses/utf8proc.md licenses/yaml-cpp.txt \
+                 licenses/libvterm.txt licenses/pcre2.md licenses/sljit.txt \
+                 licenses/graphene.txt licenses/harfbuzz.txt licenses/deepseek-harness.txt licenses/yaml.txt \
+                 licenses/LGPL-2.0.txt licenses/LGPL-2.1.txt licenses/LGPL-3.0.txt licenses/GPL-3.0.txt \
+                 licenses/MPL-1.1.txt licenses/Apache-2.0.txt
+DATA := $(LICENSE_FILES) shell/bash.rc shell/zsh/.zshenv shell/zsh/.zshrc \
         agents/Containerfile agents/coach.yml agents/stream.yml agents/distrobox.yml \
         agents/stream.mjs agents/search.mjs agents/history.mjs agents/search-link.mjs \
         agents/model-link.mjs agents/api-link.mjs agents/models.mjs agents/distrobox-env.mjs \
