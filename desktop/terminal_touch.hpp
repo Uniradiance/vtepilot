@@ -18,7 +18,7 @@ private:
         bool operator==(const Cell&) const = default;
     };
 
-    enum class State { ignored, pressed, scrolling, dragging };
+    enum class State { ignored, pressed, scrolling, selecting, dragging };
     State state = State::ignored;
     TouchMode mode;
     Grid grid{};
@@ -93,7 +93,12 @@ public:
         if (state == State::pressed) {
             if (!gtk_drag_check_threshold(view, 0, 0, dx, dy))
                 return {};
-            if (!local && mode.drag && time - pressed_at >= 400) {
+            // Decide once, when motion first exceeds the jitter threshold.
+            // A slow swipe must never turn into a selection halfway through.
+            const bool held = time - pressed_at >= 400;
+            if (held && local)
+                state = State::selecting;
+            else if (held && mode.drag) {
                 bytes = mouse(origin, 0);
                 state = bytes.empty() ? State::ignored : State::dragging;
             } else
@@ -115,6 +120,10 @@ public:
     }
 
     bool tap() const { return state == State::pressed; }
+
+    bool selecting() const { return state == State::selecting; }
+
+    graphene_point_t point(double dx = 0, double dy = 0) const { return {float(x + dx), float(y + dy)}; }
 
     bool dragging() const { return state == State::dragging; }
 

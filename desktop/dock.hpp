@@ -201,9 +201,8 @@ class Dock {
         auto* download = add(footer, row(4));
         auto* entry = add(download, grow(gtk_entry_new()));
         gtk_entry_set_placeholder_text(GTK_ENTRY(entry), "远程文件路径");
-        g_autofree char* text =
-            vte_terminal_get_text_selected(VTE_TERMINAL(page().terminal), VTE_FORMAT_TEXT);
-        if (text)
+        const auto text = page().selected_text();
+        if (!text.empty())
             gtk_editable_set_text(GTK_EDITABLE(entry), path_value(trim(text)).c_str());
         auto save = [this, entry] {
             auto file = trim(gtk_editable_get_text(GTK_EDITABLE(entry)));
@@ -426,9 +425,10 @@ public:
         gtk_accessible_update_property(GTK_ACCESSIBLE(snapshot), GTK_ACCESSIBLE_PROPERTY_LABEL, "截屏回传",
                                        -1);
         gtk_widget_set_focus_on_click(snapshot, false);
-        auto* copy = add(bar, button(nullptr, "edit-copy-symbolic",
-                                     "复制选中内容   Ctrl+Shift+C\n未选中时，点此编辑和复制当前屏幕文字",
-                                     [this, &editor] { editor.copy(page()); }));
+        auto* copy =
+            add(bar, button(nullptr, "edit-copy-symbolic",
+                            "复制选中内容   Ctrl+Shift+C\n触屏长按后拖选，未选中时点此编辑当前屏幕文字",
+                            [this, &editor] { editor.copy(page()); }));
         gtk_accessible_update_property(GTK_ACCESSIBLE(copy), GTK_ACCESSIBLE_PROPERTY_LABEL,
                                        "复制选中内容或编辑当前屏幕文字", -1);
         gtk_widget_set_focus_on_click(copy, false);

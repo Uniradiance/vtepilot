@@ -1,9 +1,9 @@
 #pragma once
 #include "terminal_touch.hpp"
 #include "terminal_clipboard.hpp"
+#include "terminal_selection.hpp"
 #include "links.hpp"
 #include "paths.hpp"
-#include <vte/vte.h>
 #ifndef PCRE2_CODE_UNIT_WIDTH
 #define PCRE2_CODE_UNIT_WIDTH 8
 #endif
@@ -14,6 +14,7 @@ namespace vtepilot::ui {
 class TerminalView {
     TerminalTouch touch;
     TerminalClipboard clipboard;
+    TerminalSelection selection;
     TouchMode press_mode;
     bool multi_click = false;
     double press_x = 0, press_y = 0;
@@ -34,6 +35,7 @@ class TerminalView {
         double x, y;
         if (gdk_event_get_event_type(event) == GDK_BUTTON_PRESS) {
             clipboard.reset();
+            selection.clear();
             press_mode = {};
             if (!(gdk_event_get_modifier_state(event) & gtk_accelerator_get_default_mod_mask()) &&
                 gdk_event_get_position(event, &press_x, &press_y))
@@ -59,14 +61,7 @@ class TerminalView {
                 long cursor = 0;
                 vte_terminal_get_cursor_position(vte, nullptr, &cursor);
                 const long first = std::max(0L, cursor - 256);
-#if VTE_CHECK_VERSION(0, 72, 0)
-                g_autofree char* text =
-                    vte_terminal_get_text_range_format(vte, VTE_FORMAT_TEXT, first, 0, cursor, 0, nullptr);
-#else
-                g_autofree char* text =
-                    vte_terminal_get_text_range(vte, first, 0, cursor, 0, nullptr, nullptr, nullptr);
-#endif
-                paths = screen_paths(text ? text : "");
+                paths = screen_paths(terminal_range(vte, first, 0, cursor, 0));
             }
             next_path = 0;
         }
@@ -124,6 +119,8 @@ class TerminalView {
 
     void cancel_touch() {
         finger = nullptr;
+        if (touch.selecting())
+            selection.clear();
         send_touch(touch.finish(TouchMode::read(mode_file), true));
     }
 
@@ -162,11 +159,20 @@ class TerminalView {
         }
         if (!finger || sequence != finger)
             return;
-        string bytes = touch.move(terminal, mode, x - start_x, y - start_y, time);
+        const double dx = x - start_x, dy = y - start_y;
+        const bool selecting = touch.selecting();
+        string bytes = touch.move(terminal, mode, dx, dy, time);
+        if (touch.selecting()) {
+            if (!selecting)
+                selection.begin(touch.point());
+            selection.extend(touch.point(dx, dy));
+        } else if (selecting || touch.dragging())
+            selection.clear();
         if (type == GDK_TOUCH_END) {
             finger = nullptr;
             if (touch.tap()) {
                 gtk_widget_grab_focus(terminal);
+                selection.clear();
                 vte_terminal_unselect_all(term);
             } else if (touch.dragging()) {
                 gtk_widget_grab_focus(terminal);
@@ -216,7 +222,9 @@ public:
 
     explicit TerminalView(std::function<void(const string&)> callback) : finished(std::move(callback)) {
         terminal = style(vte_terminal_new(), "term-area");
-        area = scroll(terminal, 0, 0);
+        auto* scroller = scroll(terminal, 0, 0);
+        gtk_scrolled_window_set_kinetic_scrolling(GTK_SCROLLED_WINDOW(scroller), false);
+        area = selection.attach(terminal, scroller);
         gtk_widget_set_vexpand(area, true);
         auto* term = VTE_TERMINAL(terminal);
         auto* font =
@@ -254,7 +262,6 @@ public:
                                  static_cast<TerminalView*>(data)->clipboard.reset();
                          }),
                          this);
-        gtk_scrolled_window_set_kinetic_scrolling(GTK_SCROLLED_WINDOW(area), false);
         // VTE claims mouse drags before GtkGestureClick sees the release.
         // Observe the press and release, but only consume touchscreen sequences.
         pointer = gtk_event_controller_legacy_new();
@@ -328,6 +335,7 @@ public:
     }
 
     void disconnect() {
+        selection.disconnect();
         g_object_set_data(G_OBJECT(terminal), "vtepilot-view", nullptr);
         g_signal_handlers_disconnect_by_data(pointer, this);
         g_signal_handlers_disconnect_by_data(keys_ctrl, this);
@@ -345,14 +353,16 @@ public:
         return match ? plain_web_url(match) : "";
     }
 
+    string selected_text() const { return selection.text(); }
+
     bool copy_selection() {
         auto* term = VTE_TERMINAL(terminal);
-        if (vte_terminal_get_has_selection(term)) {
+        if (selection.active()) {
             clipboard.reset();
-            g_autofree char* text = vte_terminal_get_text_selected(term, VTE_FORMAT_TEXT);
-            if (!text || !*text)
+            const auto text = selected_text();
+            if (text.empty())
                 return false;
-            gdk_clipboard_set_text(gtk_widget_get_clipboard(terminal), text);
+            gdk_clipboard_set_text(gtk_widget_get_clipboard(terminal), text.c_str());
             return true;
         }
         // A mouse-aware TUI can draw its own highlight and own CLIPBOARD already.
@@ -365,8 +375,7 @@ public:
     }
 
     void receive_clipboard(const string& encoded, Millis sent) {
-        if (!gtk_widget_has_focus(terminal) || !gtk_widget_get_mapped(terminal) ||
-            vte_terminal_get_has_selection(VTE_TERMINAL(terminal)))
+        if (!gtk_widget_has_focus(terminal) || !gtk_widget_get_mapped(terminal) || selection.active())
             return;
         auto text = clipboard.receive(TouchMode::read(mode_file), encoded, sent);
         if (!text.empty())
@@ -391,18 +400,19 @@ public:
         };
         const auto fg = color("#1d304e", "#dce4f4"), bg = color("#ffffff", "#191b21");
         const auto cursor = color("#365fe3", "#91afff");
-        const auto selection = color("#cbdcff", "#394f82"), selected_text = color("#152437", "#f4f7ff");
+        const auto highlight = color("#cbdcff", "#394f82"), highlighted_text = color("#152437", "#f4f7ff");
         vte_terminal_set_colors(term, &fg, &bg, palette, G_N_ELEMENTS(palette));
         vte_terminal_set_color_cursor(term, &cursor);
         vte_terminal_set_color_cursor_foreground(term, &bg);
-        vte_terminal_set_color_highlight(term, &selection);
-        vte_terminal_set_color_highlight_foreground(term, &selected_text);
+        vte_terminal_set_color_highlight(term, &highlight);
+        vte_terminal_set_color_highlight_foreground(term, &highlighted_text);
     }
 
     void spawn(const Settings& s, const string& socket, const string& cwd, const string& ssh = {},
                const string& control = {}) {
         paths.clear();
         clipboard.reset();
+        selection.clear();
         vector<string> args{s.bin, "shell", "--shell", s.shell, "--socket", socket};
         if (!ssh.empty())
             args.insert(args.end(), {"--ssh", ssh, control});
@@ -442,14 +452,6 @@ public:
         g_strfreev(envp);
     }
 
-    string screen_text() const {
-        // Read VTE's viewport, including the alternate screen, without touching the PTY or clipboard.
-#if VTE_CHECK_VERSION(0, 76, 0)
-        g_autofree char* text = vte_terminal_get_text_format(VTE_TERMINAL(terminal), VTE_FORMAT_TEXT);
-#else
-        g_autofree char* text = vte_terminal_get_text(VTE_TERMINAL(terminal), nullptr, nullptr, nullptr);
-#endif
-        return text ? text : "";
-    }
+    string screen_text() const { return terminal_screen(VTE_TERMINAL(terminal)); }
 };
 } // namespace vtepilot::ui
