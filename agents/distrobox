@@ -1,0 +1,46 @@
+#!/bin/bash
+# Ship the preset and streaming plugin as data. Neither the host project path
+# nor the host home directory has to be visible inside the existing box.
+set -euo pipefail
+base=$(cd -- "$(dirname -- "$0")" && pwd -P)
+box=${1:?需要 Distrobox 容器名}
+[[ $box =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]] || { echo '容器名无效' >&2; exit 2; }
+files=()
+for name in coach.yml stream.yml stream.mjs search.mjs distrobox.yml distrobox-env.mjs history.mjs models.mjs; do
+    file=$base/$name
+    [[ -f $file && -s $file && -r $file ]] || { echo "无法读取宿主机上的助手文件 $file" >&2; exit 1; }
+    encoded=$(base64 -w0 -- "$file")
+    files+=("$encoded")
+done
+
+exec /usr/bin/distrobox-enter --name "$box" --no-tty --no-workdir -- /bin/bash -ec '
+    umask 077
+    unset VTEPILOT_STORE
+    export DSH_HOME="$HOME/.local/share/vtepilot/dsh-$1"
+    if [[ -n ${VTEPILOT_SERVICE_ID:-} ]]; then
+        [[ $VTEPILOT_SERVICE_ID =~ ^[a-f0-9]{32}$ ]] || exit 2
+        export VTEPILOT_STORE="$DSH_HOME/services/$VTEPILOT_SERVICE_ID/sessions"
+    fi
+    if [[ -z ${VTEPILOT_AUTH:-} ]]; then
+        export VTEPILOT_MODEL_KEY=${VTEPILOT_MODEL_KEY:-local-only}
+    fi
+    export PATH="$HOME/.local/share/pnpm/bin:$HOME/.local/share/pnpm:$HOME/.local/bin:$PATH"
+    cd -- "$VTEPILOT_HARNESS"
+    dir=$(mktemp -d /tmp/vtepilot-dsh.XXXXXXXX)
+    cleanup() {
+        rm -f -- "$dir/coach.yml" "$dir/stream.yml" "$dir/stream.mjs" "$dir/search.mjs" "$dir/distrobox.yml" "$dir/distrobox-env.mjs" "$dir/history.mjs" "$dir/models.mjs"
+        rmdir -- "$dir"
+    }
+    trap cleanup EXIT
+    base64 -d <<< "$2" > "$dir/coach.yml"
+    base64 -d <<< "$3" > "$dir/stream.yml"
+    base64 -d <<< "$4" > "$dir/stream.mjs"
+    base64 -d <<< "$5" > "$dir/search.mjs"
+    base64 -d <<< "$6" > "$dir/distrobox.yml"
+    base64 -d <<< "$7" > "$dir/distrobox-env.mjs"
+    base64 -d <<< "$8" > "$dir/history.mjs"
+    base64 -d <<< "$9" > "$dir/models.mjs"
+    node "$dir/distrobox-env.mjs" "$(command -v pnpm)" --silent run dsh --profile sdk-preset \
+        --patch "$dir/coach.yml" --patch "$dir/stream.yml" \
+        --patch "$dir/distrobox.yml"
+' vtepilot-distrobox "$box" "${files[@]}"

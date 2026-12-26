@@ -1,0 +1,8 @@
+# Build with an empty context or from this directory. The launch adapter
+# supplies the preset and stream plugin at runtime, so no project files are copied into the image.
+FROM docker.io/library/node:26-bookworm-slim
+ARG DSH_VERSION=0.3.0-alpha.1
+RUN npm install -g --ignore-scripts --omit=dev --no-audit --no-fund "@deepseek-ai/dsh@${DSH_VERSION}" && npm cache clean --force
+USER node
+WORKDIR /tmp
+ENTRYPOINT ["dsh"]

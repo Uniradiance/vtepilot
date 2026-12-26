@@ -1,0 +1,9 @@
+{
+  "backend": "bwrap",
+  "harness": "",
+  "endpoint": "",
+  "model": "",
+  "context": 16384,
+  "output_bytes": 10000,
+  "auto_send": false
+}

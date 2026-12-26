@@ -1,0 +1,37 @@
+#!/bin/bash
+# The image must provide the dsh executable. No Docker socket, home, or source tree is mounted.
+set -euo pipefail
+base=$(cd -- "$(dirname -- "$0")" && pwd -P)
+if [[ -n ${VTEPILOT_SEARCH_KEY:-} ]]; then
+    exec node "$base/search-link.mjs" "$base/container"
+fi
+mounts=()
+user=(--user 1000:1000)
+if [[ -n ${VTEPILOT_SESSION_DIR:-} ]]; then
+    [[ $VTEPILOT_SESSION_DIR != *,* ]] || { echo '容器会话路径不能包含逗号' >&2; exit 2; }
+    mounts+=(--mount "type=bind,src=$VTEPILOT_SESSION_DIR,dst=/opt/vtepilot-sessions" -e VTEPILOT_STORE=/opt/vtepilot-sessions)
+    if [[ $VTEPILOT_ENGINE == podman || $("$VTEPILOT_ENGINE" --version) == *podman* ]]; then
+        user+=(--userns=keep-id:uid=1000,gid=1000)
+    elif (( EUID != 0 )); then
+        user=(--user "$(id -u):$(id -g)")
+    fi
+fi
+if [[ -n ${VTEPILOT_SEARCH_SOCKET:-} ]]; then
+    mounts+=(--mount "type=bind,src=$VTEPILOT_SEARCH_SOCKET,dst=/opt/vtepilot-search.sock,readonly")
+fi
+export VTEPILOT_MODEL_KEY=${VTEPILOT_MODEL_KEY:-local-only}
+exec "$VTEPILOT_ENGINE" run --rm -i --pull=never --network=none --read-only \
+    --cap-drop=ALL --security-opt=no-new-privileges "${user[@]}" \
+    --tmpfs /tmp:rw,nosuid,nodev,mode=1777,size=256m \
+    --mount "type=bind,src=$base/coach.yml,dst=/opt/vtepilot-coach.yml,readonly" \
+    --mount "type=bind,src=$base/stream.yml,dst=/opt/stream.yml,readonly" \
+    --mount "type=bind,src=$base/stream.mjs,dst=/opt/stream.mjs,readonly" \
+    --mount "type=bind,src=$base/search.mjs,dst=/opt/search.mjs,readonly" "${mounts[@]}" \
+    --mount "type=bind,src=$base/history.mjs,dst=/opt/history.mjs,readonly" \
+    --mount "type=bind,src=$base/models.mjs,dst=/opt/models.mjs,readonly" -e VTEPILOT_DESKTOP -e VTEPILOT_CATALOG \
+    --mount "type=bind,src=$base/model-link.mjs,dst=/opt/model-link.mjs,readonly" \
+    --mount "type=bind,src=$VTEPILOT_MODEL_SOCKET,dst=/opt/vtepilot-model.sock,readonly" \
+    -e DSH_TELEMETRY_DISABLED=1 -e HOME=/tmp -e DSH_HOME=/tmp/vtepilot-dsh \
+    -e VTEPILOT_ENDPOINT -e VTEPILOT_MODEL -e VTEPILOT_CONTEXT -e VTEPILOT_MAX_TOKENS -e VTEPILOT_MODEL_KEY \
+    --workdir /tmp --entrypoint node "$VTEPILOT_IMAGE" /opt/model-link.mjs dsh \
+    --profile sdk-preset --patch /opt/vtepilot-coach.yml --patch /opt/stream.yml

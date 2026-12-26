@@ -1,0 +1,129 @@
+# Loaded only by the vtepilot shell child. Preserve existing startup settings.
+__vtepilot_marker=$VTEPILOT_MARKER
+__vtepilot_bridge=$VTEPILOT_SOCKET
+__vtepilot_bin=$VTEPILOT_BIN
+__vtepilot_desktop=${VTEPILOT_DESKTOP-}
+unset VTEPILOT_MARKER VTEPILOT_SOCKET VTEPILOT_BIN VTEPILOT_DESKTOP
+
+# Managed SSH skips login profiles. Set a usable UTF-8 locale before .bashrc
+# can attach tmux, which otherwise replaces non-ASCII output with underscores.
+if [[ $__vtepilot_desktop == 1 && -z $__vtepilot_bin ]]; then
+    __vtepilot_ssh_locale() {
+        local key=LANG name probe=中
+        [[ -n ${LC_CTYPE-} ]] && key=LC_CTYPE
+        [[ -n ${LC_ALL-} ]] && key=LC_ALL
+        name=${!key-}
+        [[ ${name,,} =~ utf-?8 && ${#probe} == 1 ]] && return
+        # An unavailable locale may leave Bash using its previous encoding.
+        # Probe from C in a subshell, even on hosts without the locale utility.
+        for name in C.UTF-8 en_US.UTF-8 zh_CN.UTF-8; do
+            (
+                export LC_ALL=C
+                export LC_ALL="$name"
+                [[ ${#probe} == 1 ]]
+            ) 2>/dev/null || continue
+            export "$key=$name"
+            break
+        done
+    }
+    __vtepilot_ssh_locale
+    unset -f __vtepilot_ssh_locale
+fi
+
+if [[ -r $HOME/.bashrc ]]; then source "$HOME/.bashrc"; fi
+
+__vtepilot_fetch() {
+    if [[ -n $__vtepilot_bin ]]; then
+        VTEPILOT_DESKTOP=$__vtepilot_desktop "$__vtepilot_bin" "$1" "$__vtepilot_bridge" "${@:2}"
+        return
+    fi
+    # Managed SSH connections have no local binary or forwarded socket.
+    # Only accept a matching reply from the relay during this key binding.
+    local nonce=$RANDOM$RANDOM$RANDOM packet encoded
+    builtin printf '\033]777;vtepilot;%s;Q%s:%s\000%s\000' "$__vtepilot_marker" "$1" "$nonce" "$PWD" >/dev/tty
+    IFS= builtin read -r -s -t 3 -d . packet </dev/tty || return 1
+    [[ $packet == "$nonce:"* ]] || return 1
+    encoded=${packet#*:}
+    [[ $encoded =~ ^(\\x[0-9a-f]{2})+$ ]] || return 1
+    builtin printf '%b' "$encoded"
+}
+
+__vtepilot_skip() {
+    if [[ -z $__vtepilot_bin ]]; then
+        builtin printf '\033]777;vtepilot;%s;Qcancel:0\000\000' "$__vtepilot_marker" >/dev/tty
+    fi
+}
+
+__vtepilot_take() {
+    [[ -z $READLINE_LINE && ! -v __vtepilot_continuation ]] || { __vtepilot_skip; return 0; }
+    local candidate
+    candidate=$(__vtepilot_fetch take) || return 0
+    READLINE_LINE=$candidate
+    READLINE_POINT=${#candidate}
+}
+
+__vtepilot_start() {
+    local last cmd=''
+    last=$(HISTTIMEFORMAT= builtin history 1)
+    # An ignored/erased history entry cannot safely be attributed to a proposal.
+    if [[ $last != "$__vtepilot_last" && $last =~ ^[[:space:]]*[0-9]+[\*\ ][[:space:]](.*)$ ]]; then
+        cmd=${BASH_REMATCH[1]}
+    fi
+    builtin printf '\033]777;vtepilot;%s;B%s\000%s\000' "$__vtepilot_marker" "$PWD" "$cmd" > /dev/tty
+}
+
+__vtepilot_end() {
+    local rc=$? pipes="${PIPESTATUS[*]}"
+    unset __vtepilot_path_line __vtepilot_path_point
+    unset __vtepilot_continuation
+    if [[ -v __vtepilot_accept ]]; then
+        builtin bind '"\C-x\C-^a": ""'
+        unset __vtepilot_accept
+    fi
+    builtin printf '\033]777;vtepilot;%s;E%s\000%s\000%s\000' "$__vtepilot_marker" "$rc" "$PWD" "$pipes" > /dev/tty
+    __vtepilot_last=$(HISTTIMEFORMAT= builtin history 1)
+    return "$rc"
+}
+
+# Do not replace a user's prompt or run model text through a shell parser here.
+PS0='$(__vtepilot_start)'"${PS0-}"
+PROMPT_COMMAND=(__vtepilot_end "${PROMPT_COMMAND[@]}")
+bind -x '"\C-x\C-a":__vtepilot_take'
+
+# Expansion marks an otherwise empty PS2 line without changing its display.
+PS2='${__vtepilot_continuation=}'"${PS2-}"
+
+if [[ $__vtepilot_desktop == 1 ]]; then
+    __vtepilot_path() {
+        [[ ! -v __vtepilot_continuation ]] || { __vtepilot_skip; return 0; }
+        local item
+        item=$(__vtepilot_fetch take-path) || return 0
+        # A new candidate replaces only our last insertion, never the user's edits.
+        if [[ $READLINE_LINE == "${__vtepilot_path_line-}" && $READLINE_POINT == "${__vtepilot_path_point-}" ]]; then
+            READLINE_POINT=$__vtepilot_path_start
+            READLINE_LINE=${READLINE_LINE:0:READLINE_POINT}${READLINE_LINE:__vtepilot_path_point}
+        fi
+        __vtepilot_path_start=$READLINE_POINT
+        READLINE_LINE=${READLINE_LINE:0:READLINE_POINT}$item${READLINE_LINE:READLINE_POINT}
+        READLINE_POINT=$((READLINE_POINT + ${#item}))
+        __vtepilot_path_line=$READLINE_LINE
+        __vtepilot_path_point=$READLINE_POINT
+    }
+    builtin bind -x '"\C-x\C-p":__vtepilot_path'
+    __vtepilot_run() {
+        # A Readline macro runs both steps before it reads another keystroke.
+        # Its final key does nothing unless this invocation retrieved a line.
+        builtin bind '"\C-x\C-^a": ""' || return 0
+        [[ -z $READLINE_LINE && ! -v __vtepilot_continuation ]] && shopt -q promptvars || { __vtepilot_skip; return 0; }
+        local candidate
+        candidate=$(__vtepilot_fetch take-run "$PWD") || return 0
+        [[ -n $candidate ]] || return 0
+        READLINE_LINE=$candidate
+        READLINE_POINT=${#candidate}
+        __vtepilot_accept=1
+        builtin bind '"\C-x\C-^a": accept-line'
+    }
+    builtin bind '"\C-x\C-^a": ""'
+    builtin bind -x '"\C-x\C-^t":__vtepilot_run'
+    builtin bind '"\C-x\C-]": "\C-x\C-^t\C-x\C-^a"'
+fi

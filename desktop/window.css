@@ -1,0 +1,389 @@
+window.vtepilot, .vtepilot windowhandle {
+  color: #202330;
+  background: #fff;
+  font-family: "Adwaita Sans", "Noto Sans CJK SC", sans-serif;
+  font-size: 15px;
+}
+.vtepilot windowhandle { padding: 0; min-height: 0; box-shadow: none; border: none; }
+.vtepilot button {
+  font-size: 14px;
+  font-weight: 500;
+  color: #4c5363;
+  background: transparent;
+  text-shadow: none;
+  box-shadow: none;
+  border: 0;
+  min-height: 26px;
+  min-width: 0;
+  padding: 4px 10px;
+  border-radius: 9px;
+  transition: background-color 110ms;
+}
+.vtepilot button.image-button { min-width: 24px; min-height: 24px; padding: 4px; }
+.vtepilot button:hover { background: #f0f2f6; color: #1b2331; }
+.vtepilot button.selected { background: #e9f0ff; color: #315ee6; }
+.vtepilot button:focus-visible { outline: 2px solid #7398fc; outline-offset: 1px; }
+.vtepilot windowcontrols { padding-right: 10px; }
+.vtepilot .muted, .vtepilot .time, .vtepilot .hint { font-size: 13px; color: #757c89; }
+.vtepilot .time, .vtepilot .hint { font-size: 12px; color: #888e9b; }
+.vtepilot .top { min-height: 58px; }
+.vtepilot .brand, .vtepilot .sidebar { background: #f7f8fa; border-right: 1px solid #edeef1; }
+.vtepilot button.shade, .vtepilot button.shade:hover {
+  background: rgba(26, 33, 50, 0.20);
+  border-radius: 0;
+  transition: none;
+}
+.vtepilot .brand { padding: 0 12px 0 17px; }
+.vtepilot .head { padding: 0 12px 0 17px; }
+.vtepilot .appname { font-size: 19px; font-weight: 750; }
+.vtepilot .title { font-size: 16px; font-weight: bold; }
+.vtepilot .nav-actions { padding: 3px 14px 0; }
+.vtepilot button.new-chat {
+  color: #242937;
+  background: #fff;
+  border: 1px solid #e2e5eb;
+  box-shadow: 0 1px 2px rgba(50,62,91,.05);
+  min-height: 31px;
+  font-weight: bold;
+  border-radius: 12px;
+}
+.vtepilot button.new-chat:hover { background: #f1f5ff; border-color: #bcd0ff; }
+.vtepilot .sidebar .lookup {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  min-height: 35px;
+  background: transparent;
+  color: #424858;
+  font-size: 14px;
+  box-shadow: none;
+  padding: 0 9px;
+}
+.vtepilot .sidebar .lookup image, .vtepilot .sidebar .lookup placeholder { color: #7c8290; }
+.vtepilot .sidebar .lookup:hover { background: #eff1f5; }
+.vtepilot .sidebar .lookup:focus-within { background: #fff; border-color: #b9ccff; }
+.vtepilot .nav-caption { padding: 8px 22px 0; font-size: 13px; color: #808797; }
+.vtepilot .nav-list { padding: 0 11px; }
+.vtepilot button.session { color: #474e5d; min-height: 31px; padding: 5px 10px; }
+.vtepilot button.session image { color: #757d8b; -gtk-icon-size: 15px; }
+.vtepilot button.session:hover { background: #eef0f3; }
+.vtepilot button.session.selected { background: #e8ebf0; color: #1f2531; }
+.vtepilot .workspace { padding: 16px 18px; border-top: 1px solid #e7e9ee; }
+.vtepilot .workspace-icon { color: #506491; background: #e7ebf3; padding: 9px; border-radius: 9px; }
+.vtepilot .workspace-title { font-size: 14px; font-weight: 600; }
+.vtepilot .welcome { margin: 0 0 25px; }
+.vtepilot .welcome-title { font-weight: bold; font-size: 28px; }
+.vtepilot .prompts { margin: 9px 0 60px; }
+.vtepilot button.chip {
+  border-radius: 20px;
+  padding: 4px 15px;
+  background: white;
+  border: 1px solid #e5e7ec;
+  box-shadow: 0 1px 2px rgba(30,50,80,.035);
+}
+.vtepilot button.chip image { color: #767e90; }
+.vtepilot button.chip:hover { color: #345fde; background: #f3f6ff; border-color: #c6d6ff; }
+.vtepilot .tabs { padding-left: 24px; box-shadow: inset 0 -1px #edeef2; }
+.vtepilot button.tab { padding: 1px 3px 10px; border-radius: 0; background: transparent; color: #727988; }
+.vtepilot button.tab.selected { color: #365fe3; font-weight: bold; box-shadow: inset 0 -2px #416bf7; }
+.vtepilot .transcript { padding: 26px 26px 10px; font-size: 16px; }
+.vtepilot .question { background: #edf3ff; padding: 12px 18px; border-radius: 18px; }
+.vtepilot .message-actions button { color: #868d9a; min-height: 19px; min-width: 19px; padding: 3px; }
+.vtepilot .message-actions image { -gtk-icon-size: 15px; }
+.vtepilot .message-actions .time { padding: 0 5px; }
+.vtepilot .heading { color: #161b27; font-size: 19px; font-weight: 700; }
+.vtepilot .quote, .vtepilot .notice { color: #566076; background: #f6f8fc; border-left: 3px solid #a0b6ea; padding: 9px 13px; }
+.vtepilot .notice, .vtepilot .warning { color: #a55718; font-size: 14px; }
+.vtepilot .notice { background: #fff7e8; border-color: #e3a568; }
+.vtepilot .snippet { background: #f6f7fa; border: 1px solid #ebeef3; border-radius: 13px; padding: 7px 11px 12px 16px; }
+.vtepilot .lang { color: #707a8e; font-size: 13px; font-weight: 600; }
+.vtepilot .code, .vtepilot .command, .vtepilot textview.monospace {
+  font-family: "JetBrainsMono Nerd Font Mono", "Adwaita Mono", monospace;
+  font-size: 14px;
+}
+.vtepilot .code { color: #1d304e; font-size: 15px; padding: 1px 0 3px; }
+.vtepilot .table { border: 1px solid #e3e7ed; border-radius: 9px; }
+.vtepilot .th, .vtepilot .td { padding: 5px 13px; font-size: 14px; }
+.vtepilot .th { background: #f4f6fa; color: #505e76; font-weight: bold; }
+.vtepilot .td { border-top: 1px solid #e7ecf1; }
+.vtepilot .record { background: #f6f7fa; padding: 7px 14px; border-radius: 12px; }
+.vtepilot .success { color: #087568; font-size: 13px; }
+.vtepilot .details { margin: 8px 0; }
+.vtepilot .output { padding: 10px; }
+.vtepilot button.insert { color: #2857d6; background: #e2ebff; padding: 3px 11px; font-weight: bold; }
+.vtepilot button.insert:hover { background: #d1e0ff; }
+.vtepilot button.insert:disabled { opacity: .45; }
+.vtepilot button.insert.armed { color: white; background: #ac4c09; }
+.vtepilot button.insert.armed:hover { background: #8c3d05; }
+.vtepilot .composer { padding: 14px 16px 11px; }
+.vtepilot .field {
+  background: #fff;
+  border: 1px solid #dfe2e9;
+  border-radius: 23px;
+  padding: 17px 14px 12px;
+  box-shadow: 0 4px 14px rgba(25,41,70,.055), 0 1px 4px rgba(25,41,70,.035);
+}
+.vtepilot .field:focus-within { border-color: #bbcaff; box-shadow: 0 4px 14px rgba(44,80,154,.08); }
+.vtepilot .field textview, .vtepilot .placeholder { margin: 0 6px; font-size: 16px; }
+.vtepilot .placeholder { color: #969ba7; }
+.vtepilot textview, .vtepilot textview text { color: #202330; background: transparent; caret-color: #3c68f7; }
+.vtepilot selection { background: #cbdcff; color: #152437; }
+.vtepilot .model { font-size: 14px; color: #555c6b; margin-right: 5px; }
+.vtepilot .model-menu > button { padding: 3px 6px; border-radius: 9px; }
+.vtepilot .model-menu image { -gtk-icon-size: 13px; }
+.vtepilot .chooser > button, .vtepilot button.thinking, .vtepilot button.web-toggle, .vtepilot button.keep-collapsed { font-size: 13px; padding: 3px 10px; border-radius: 19px; border: 1px solid #e1e5ec; }
+.vtepilot .chooser image { -gtk-icon-size: 14px; }
+.vtepilot button.thinking.selected, .vtepilot button.web-toggle:checked, .vtepilot button.keep-collapsed:checked { border-color: #b7cbff; background: #edf3ff; color: #295de5; }
+.vtepilot .web-check, .vtepilot button.web-toggle:checked .globe { opacity: 0; }
+.vtepilot button.web-toggle:checked .web-check { opacity: 1; }
+.vtepilot button.web-toggle:disabled { opacity: .6; }
+.vtepilot button.keep-collapsed:disabled { opacity: 0.45; }
+.vtepilot .choices { padding: 7px; }
+.vtepilot .option { padding: 8px 11px; }
+.vtepilot .option-name { font-weight: 600; }
+.vtepilot .chat-options > button { min-height: 24px; padding: 4px; }
+.vtepilot button.remove { color: #bc423e; }
+.vtepilot button.remove:hover { background: #fff0ef; }
+.vtepilot button.primary, .vtepilot button.send { background: #3f6af8; color: white; font-weight: bold; }
+.vtepilot button.send, .vtepilot button.attach { min-height: 26px; min-width: 26px; border-radius: 50%; }
+.vtepilot button.attach { border: 1px solid #e1e5eb; min-height: 24px; min-width: 24px; }
+.vtepilot button.send image { -gtk-icon-size: 19px; }
+.vtepilot button.primary:hover, .vtepilot button.send:hover { background: #2854e8; }
+.vtepilot button.send:disabled { background: #aac2ff; color: white; }
+.vtepilot paned.vertical > separator {
+  min-height: 7px;
+  color: #c8cfdb;
+  background: linear-gradient(currentColor, currentColor) center / 40px 3px no-repeat,
+              linear-gradient(#fff 3px, #e1e5ec 3px, #e1e5ec 4px, #f7f8fa 4px);
+}
+.vtepilot paned.horizontal > separator {
+  min-width: 7px;
+  color: #c8cfdb;
+  background: linear-gradient(currentColor, currentColor) center / 3px 40px no-repeat,
+              linear-gradient(to right, #fff 3px, #e1e5ec 3px, #e1e5ec 4px, #fff 4px);
+}
+.vtepilot paned > separator:hover { color: #7398fc; }
+.vtepilot .dock { background: #fff; }
+.vtepilot .dockbar {
+  padding: 3px 16px 5px 24px;
+  background: #f7f8fa;
+  border-bottom: 1px solid #edeef2;
+  font-size: 14px;
+}
+.vtepilot .term-icon { color: #365fe3; margin-right: 2px; }
+.vtepilot .terminal-picker > button { padding: 3px 7px; margin-left: -7px; }
+.vtepilot .terminal-picker > button:checked { color: #2857d6; background: #e9f0ff; }
+.vtepilot .terminal-picker > button image:last-child { -gtk-icon-size: 12px; }
+.vtepilot .terminal-picker button:focus-visible { outline-offset: -2px; }
+.vtepilot .terminal-picker .term-state { margin-right: 0; }
+.vtepilot .terminal-picker button.close-terminal { color: #757c89; }
+.vtepilot .terminal-picker button.close-terminal:hover { color: #bc423e; background: #fff0ef; }
+.vtepilot .shell-name { font-weight: 600; }
+.vtepilot .path { color: #666f82; margin-left: 6px; font-size: 13px; }
+.vtepilot .term-state { padding: 2px 9px; margin-right: 6px; font-size: 13px; border-radius: 12px; }
+.vtepilot .term-state.success { background: #e2f4ef; }
+.vtepilot .term-state.active { background: #e9f0ff; color: #2857d6; }
+.vtepilot .term-state.warning { background: #fff2dd; }
+.vtepilot .term-state.muted { background: #e8ebf0; color: #596174; }
+.vtepilot .dock button:hover { background: #e9f0ff; color: #2857d6; }
+.vtepilot .dock button:disabled { opacity: 0.45; }
+.vtepilot .term-area { padding: 8px 16px 8px 24px; }
+.vtepilot paned.horizontal .dockbar { padding: 4px 8px 4px 12px; }
+.vtepilot paned.horizontal .dock-position image { transform: rotate(90deg); }
+.vtepilot paned.horizontal .term-area { padding: 8px 12px; }
+.vtepilot .screen-editor {
+  background: #fff;
+  border: 1px solid #dfe2e9;
+  border-radius: 18px;
+  padding: 14px 16px 16px;
+  box-shadow: 0 10px 32px rgba(16,25,46,.18);
+}
+.vtepilot .screen-editor button.chip { min-height: 34px; padding: 4px 12px; border-radius: 9px; }
+.vtepilot .screen-editor button.insert { min-height: 38px; }
+.vtepilot .screen-editor .screen-text {
+  background: #f7f8fa;
+  border: 1px solid #e2e5eb;
+  border-radius: 10px;
+  padding: 12px;
+}
+.vtepilot .screen-editor .screen-text:focus-within { border-color: #adbef7; }
+.vtepilot .screen-editor textview.monospace { font-size: 15px; }
+.confirm { padding: 24px; }
+
+/* Enlarge hit areas on touchscreens without changing the icon sizes. */
+.vtepilot.touch button { min-height: 34px; }
+.vtepilot.touch button.image-button, .vtepilot.touch .message-actions button {
+  min-height: 34px;
+  min-width: 34px;
+  padding: 4px;
+}
+.vtepilot.touch button.tab { padding: 4px 8px 6px; }
+.vtepilot.touch paned.vertical > separator { min-height: 14px; }
+.vtepilot.touch paned.horizontal > separator { min-width: 14px; }
+
+/* The same widgets stay in place when the desktop changes appearance. */
+window.vtepilot.dark, .vtepilot.dark windowhandle, .vtepilot.dark .dock {
+  color: #e7eaf1;
+  background: #191b21;
+}
+window.vtepilot.dark.solid-csd { border-color: #393e49; box-shadow: none; }
+.vtepilot.dark button, .vtepilot.dark .model { color: #c1c8d7; }
+.vtepilot.dark button:hover { color: #f6f8ff; background: #30343f; }
+.vtepilot.dark button.shade, .vtepilot.dark button.shade:hover { background: rgba(0, 0, 0, 0.4); }
+.vtepilot.dark button.selected, .vtepilot.dark .dock button:hover { color: #a2bcff; background: #2b3957; }
+.vtepilot.dark button:focus-visible { outline-color: #8faaff; }
+.vtepilot.dark .muted, .vtepilot.dark .lang, .vtepilot.dark .path { color: #aab3c5; }
+.vtepilot.dark .time, .vtepilot.dark .hint, .vtepilot.dark .nav-caption,
+.vtepilot.dark .message-actions button, .vtepilot.dark .placeholder { color: #939db0; }
+.vtepilot.dark .message-actions button:hover { color: #e7eaf1; }
+
+.vtepilot.dark .brand, .vtepilot.dark .sidebar { background: #14161b; border-color: #282b34; }
+.vtepilot.dark button.new-chat, .vtepilot.dark button.chip {
+  color: #e7eaf1;
+  background: #22252d;
+  border-color: #363b48;
+  box-shadow: none;
+}
+.vtepilot.dark button.new-chat:hover, .vtepilot.dark button.chip:hover {
+  color: #c7d7ff;
+  background: #29344d;
+  border-color: #465c8f;
+}
+.vtepilot.dark .sidebar .lookup, .vtepilot.dark button.session { color: #c3cada; }
+.vtepilot.dark .sidebar .lookup image, .vtepilot.dark .sidebar .lookup placeholder,
+.vtepilot.dark button.session image, .vtepilot.dark button.chip image { color: #99a4ba; }
+.vtepilot.dark .sidebar .lookup placeholder { opacity: 1; }
+.vtepilot.dark .sidebar .lookup:hover, .vtepilot.dark button.session:hover { background: #20232b; }
+.vtepilot.dark .sidebar .lookup:focus-within { background: #22252d; border-color: #647fc4; }
+.vtepilot.dark button.session.selected { background: #292e39; color: #f0f3fa; }
+.vtepilot.dark .workspace { border-color: #2c303a; }
+.vtepilot.dark .workspace-icon { color: #a6c0ff; background: #263049; }
+
+.vtepilot.dark .tabs { box-shadow: inset 0 -1px #2e323c; }
+.vtepilot.dark button.tab { background: transparent; color: #aab3c5; }
+.vtepilot.dark button.tab.selected { color: #91afff; box-shadow: inset 0 -2px #819fff; }
+.vtepilot.dark .question { background: #293858; color: #edf2ff; }
+.vtepilot.dark .heading { color: #f3f5fb; }
+.vtepilot.dark .quote { color: #bfcbdf; background: #222835; border-color: #5d78b4; }
+.vtepilot.dark .notice, .vtepilot.dark .warning { color: #ffc17c; }
+.vtepilot.dark .notice { background: #392b21; border-color: #cf8649; }
+.vtepilot.dark .snippet, .vtepilot.dark .record { background: #22252d; border-color: #303541; }
+.vtepilot.dark .code, .vtepilot.dark .command { color: #dce4f4; }
+.vtepilot.dark .success { color: #75d9bc; }
+.vtepilot.dark .table, .vtepilot.dark .td { border-color: #343a47; }
+.vtepilot.dark .th { background: #252a35; color: #d2daed; }
+.vtepilot.dark button.insert { color: #b8ceff; background: #304470; }
+.vtepilot.dark button.insert:hover { color: #f2f6ff; background: #3a558c; }
+.vtepilot.dark button.insert.armed { color: #271708; background: #ffb365; }
+.vtepilot.dark button.insert.armed:hover { background: #ffc487; }
+
+.vtepilot.dark .field {
+  background: #23262e;
+  border-color: #3a404e;
+  box-shadow: 0 4px 14px rgba(0,0,0,.16);
+}
+.vtepilot.dark .field:focus-within { border-color: #6885d0; }
+.vtepilot.dark textview, .vtepilot.dark textview text { color: #e7eaf1; caret-color: #91afff; }
+.vtepilot.dark selection { background: #394f82; color: #f4f7ff; }
+.vtepilot.dark .chooser > button, .vtepilot.dark button.thinking, .vtepilot.dark button.web-toggle, .vtepilot.dark button.keep-collapsed, .vtepilot.dark button.attach { border-color: #414856; }
+.vtepilot.dark button.thinking.selected, .vtepilot.dark button.web-toggle:checked, .vtepilot.dark button.keep-collapsed:checked { color: #aec6ff; border-color: #506ba7; background: #293858; }
+.vtepilot.dark button.remove { color: #ff9595; }
+.vtepilot.dark button.remove:hover { background: #42282e; }
+.vtepilot.dark button.primary, .vtepilot.dark button.send { color: white; background: #486fe9; }
+.vtepilot.dark button.primary:hover, .vtepilot.dark button.send:hover { background: #537dfb; }
+.vtepilot.dark button.send:disabled { color: #9cb4ed; background: #354669; }
+
+.vtepilot.dark paned.vertical > separator {
+  color: #51596b;
+  background: linear-gradient(currentColor, currentColor) center / 40px 3px no-repeat,
+              linear-gradient(#191b21 3px, #373d49 3px, #373d49 4px, #21242c 4px);
+}
+.vtepilot.dark paned.horizontal > separator {
+  color: #51596b;
+  background: linear-gradient(currentColor, currentColor) center / 3px 40px no-repeat,
+              linear-gradient(to right, #191b21 3px, #373d49 3px, #373d49 4px, #191b21 4px);
+}
+.vtepilot.dark paned > separator:hover { color: #8faaff; }
+.vtepilot.dark .dockbar { background: #21242c; border-color: #303541; }
+.vtepilot.dark .term-icon { color: #91afff; }
+.vtepilot.dark .terminal-picker > button:checked { color: #a2bcff; background: #2b3957; }
+.vtepilot.dark .terminal-picker button.close-terminal { color: #aab3c5; }
+.vtepilot.dark .terminal-picker button.close-terminal:hover { color: #ff9595; background: #42282e; }
+.vtepilot.dark .term-state.success { background: #1b3d39; }
+.vtepilot.dark .term-state.active { background: #2b3957; color: #abc4ff; }
+.vtepilot.dark .term-state.warning { background: #493524; }
+.vtepilot.dark .term-state.muted { background: #323744; color: #c1c8d7; }
+.vtepilot.dark .screen-editor { background: #23262e; border-color: #3a404e; }
+.vtepilot.dark .screen-editor .screen-text { background: #191b21; border-color: #414856; }
+.vtepilot.dark .screen-editor .screen-text:focus-within { border-color: #6885d0; }
+
+/* The desktop may prefer dark while the installed GTK theme is light. */
+.vtepilot.dark popover > contents, .vtepilot.dark popover > arrow, .vtepilot.dark headerbar {
+  background: #242730;
+  color: #e7eaf1;
+  border-color: #3a404e;
+}
+.vtepilot.dark entry { background: #191b21; border-color: #414856; color: #e7eaf1; caret-color: #91afff; }
+.vtepilot.dark entry:focus-within { border-color: #6885d0; }
+.vtepilot.dark entry.error { border-color: #ff9595; }
+.vtepilot.dark entry placeholder { color: #939db0; opacity: 1; }
+.vtepilot.dark separator { background: #363b48; }
+.vtepilot.dark scrollbar { background: transparent; border-color: transparent; }
+.vtepilot.dark scrollbar slider { background-color: #626b7e; border-color: transparent; }
+.vtepilot.dark scrollbar slider:hover { background-color: #8995af; }
+.vtepilot .confirm button.destructive-action { color: white; background: #bc423e; }
+.vtepilot .confirm button.destructive-action:hover { background: #a13633; }
+
+.vtepilot .service-dialog { padding: 20px 24px; }
+.vtepilot .service-dialog entry, .vtepilot .service-dialog passwordentry,
+.vtepilot .service-dialog dropdown > button, .vtepilot .service-dialog spinbutton {
+  min-height: 34px;
+  border-radius: 9px;
+}
+.vtepilot .service-dialog dropdown > button {
+  background: alpha(currentColor, .055);
+  padding: 2px 10px;
+}
+.vtepilot .service-dialog button.primary { padding: 6px 18px; }
+.vtepilot .service-dialog expander > title { padding: 7px 0; font-weight: 600; }
+
+.vtepilot button.file-close { border-radius: 50%; background: alpha(currentColor, .07); }
+.vtepilot button.file-close:hover { color: white; background: #bc423e; }
+.vtepilot .picture-header { padding: 8px 12px 8px 18px; }
+.vtepilot .picture-name { font-size: 16px; font-weight: bold; }
+.vtepilot .picture-canvas { background: #f2f3f6; }
+.vtepilot.dark .picture-canvas { background: #101115; }
+.vtepilot .picture-tools { padding: 6px; }
+.vtepilot .picture-tools separator { margin: 10px 4px; }
+.vtepilot .picture-tools button:disabled, .vtepilot .file-header button:disabled { opacity: .42; }
+.vtepilot .file-header { padding: 8px 14px 10px; }
+.vtepilot .remote-files { padding: 0 14px 14px; }
+.vtepilot .file-header entry { min-height: 34px; border-radius: 9px; }
+.vtepilot .remote-files checkbutton, .vtepilot .file-header checkbutton { font-size: 13px; }
+.vtepilot.dark .remote-files check:not(:checked), .vtepilot.dark .file-header check:not(:checked) {
+  background: #23262e; border-color: #626b7e;
+}
+.vtepilot .file-pane {
+  border: 1px solid alpha(currentColor, .12);
+  border-radius: 10px;
+}
+.vtepilot .file-pane columnview, .vtepilot .file-pane listview {
+  color: inherit;
+  background: transparent;
+}
+.vtepilot .file-pane header button {
+  color: inherit;
+  background: alpha(currentColor, .045);
+  font-size: 13px;
+  font-weight: bold;
+  border-radius: 0;
+  padding: 5px 12px;
+}
+.vtepilot .file-pane row { color: inherit; min-height: 38px; }
+.vtepilot .file-pane row cell { padding-left: 12px; }
+.vtepilot .file-pane row:hover { background: alpha(currentColor, .04); }
+.vtepilot .file-pane row:selected { color: #224cbb; background: #e9f0ff; }
+.vtepilot.dark .file-pane row:selected { color: #c1d6ff; background: #2b3957; }
+.vtepilot .file-detail { font-size: 13px; opacity: .85; }
+.vtepilot .file-prompt { padding: 10px 14px; background: alpha(currentColor, .045); border-radius: 10px; }
+.vtepilot .file-prompt button.destructive-action { color: white; background: #bc423e; }
+.vtepilot .file-prompt button.destructive-action:hover { background: #a13633; }

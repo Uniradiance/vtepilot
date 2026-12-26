@@ -1,0 +1,26 @@
+# The legacy Messages search provider calls a second model. Use only the
+# standalone search endpoint, keeping dsh's automatic credential selection.
+- id: web-search-deepseek
+  disabled: true
+- id: web
+  config:
+    searchProvider: deepseek-search-api
+    fetchProvider: http
+# The adapter masks this inherited tool until a single autonomous turn is armed.
+- id: tool-web
+  disabled: false
+  config:
+    search: true
+    fetch: false
+    searchMaxQueries: 1
+    searchMaxResults: 3
+    searchSummaryMaxChars: 300
+    searchTimeoutMs: 30000
+- id: web-deepseek-api
+  config:
+    sendOriginalQuestion: false
+    searchBaseURL: !!js process.env.VTEPILOT_SEARCH_URL
+    searchApiKeyEnv: !!js "process.env.VTEPILOT_SEARCH_URL ? 'VTEPILOT_SEARCH_TOKEN' : undefined"
+- insert:
+    - id: vtepilot-stream
+      name: ./stream.mjs

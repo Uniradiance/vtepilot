@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+base=$(cd -- "$(dirname -- "$0")" && pwd -P)
+# Build and launch the desktop window from a source checkout.
+make -C "$base" -j4 desktop
+exec "$base/vtepilot" "$@"

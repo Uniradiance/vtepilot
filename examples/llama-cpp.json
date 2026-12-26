@@ -1,0 +1,9 @@
+{
+  "backend": "container",
+  "engine": "docker",
+  "endpoint": "",
+  "model": "local",
+  "context": 16384,
+  "output_bytes": 10000,
+  "auto_send": false
+}

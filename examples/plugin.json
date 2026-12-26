@@ -1,0 +1,7 @@
+{
+  "backend": "stdio",
+  "protocol": "vtepilot/1",
+  "command": ["/usr/bin/node", "examples/plugin.mjs"],
+  "model": "example",
+  "auto_send": false
+}

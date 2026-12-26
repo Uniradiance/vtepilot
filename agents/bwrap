@@ -1,0 +1,39 @@
+#!/bin/bash
+# Local checkout adapter for an Arch system. No credentials or shell socket mounts.
+set -euo pipefail
+base=$(cd -- "$(dirname -- "$0")" && pwd -P)
+if [[ -n ${VTEPILOT_SEARCH_KEY:-} ]]; then
+    exec /usr/bin/node "$base/search-link.mjs" "$base/bwrap"
+fi
+root=$(realpath -e -- "$VTEPILOT_HARNESS")
+[[ -f "$root/apps/cli/lib/bin.js" ]] || { echo '需要已构建的 deepseek-harness 目录，请设置 harness。' >&2; exit 2; }
+mounts=()
+if [[ -n ${VTEPILOT_SESSION_DIR:-} ]]; then
+    mounts+=(--bind "$VTEPILOT_SESSION_DIR" /opt/vtepilot-sessions)
+fi
+if [[ -n ${VTEPILOT_SEARCH_SOCKET:-} ]]; then
+    mounts+=(--ro-bind "$VTEPILOT_SEARCH_SOCKET" /opt/vtepilot-search.sock)
+fi
+for d in node_modules apps/cli packages vendor native; do
+    [[ -d $root/$d ]] && mounts+=(--ro-bind "$root/$d" "/opt/dsh/$d")
+done
+exec bwrap --unshare-all --new-session --die-with-parent --cap-drop ALL \
+    --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib /lib64 \
+    --proc /proc --dev /dev --tmpfs /tmp --dir /tmp/home --dir /tmp/work \
+    --ro-bind "$root/package.json" /opt/dsh/package.json "${mounts[@]}" \
+    --ro-bind "$base/coach.yml" /opt/coach.yml \
+    --ro-bind "$base/stream.yml" /opt/stream.yml --ro-bind "$base/stream.mjs" /opt/stream.mjs \
+    --ro-bind "$base/search.mjs" /opt/search.mjs \
+    --ro-bind "$base/history.mjs" /opt/history.mjs \
+    --ro-bind "$base/models.mjs" /opt/models.mjs \
+    --ro-bind "$base/model-link.mjs" /opt/model-link.mjs --ro-bind "$VTEPILOT_MODEL_SOCKET" /opt/vtepilot-model.sock \
+    --clearenv --setenv PATH /usr/bin:/bin --setenv LANG C.UTF-8 --setenv HOME /tmp/home \
+    --setenv VTEPILOT_CATALOG "${VTEPILOT_CATALOG:-}" \
+    --setenv VTEPILOT_DESKTOP "${VTEPILOT_DESKTOP:-0}" \
+    --setenv DSH_HOME /tmp/home/.dsh --setenv DSH_TELEMETRY_DISABLED 1 \
+    --setenv VTEPILOT_STORE "${VTEPILOT_SESSION_DIR:+/opt/vtepilot-sessions}" \
+    --setenv VTEPILOT_ENDPOINT "$VTEPILOT_ENDPOINT" --setenv VTEPILOT_MODEL "$VTEPILOT_MODEL" \
+    --setenv VTEPILOT_CONTEXT "$VTEPILOT_CONTEXT" --setenv VTEPILOT_MAX_TOKENS "$VTEPILOT_MAX_TOKENS" \
+    --args 3 --chdir /tmp/work /usr/bin/node /opt/model-link.mjs /usr/bin/node /opt/dsh/apps/cli/lib/bin.js \
+    --profile sdk-preset --patch /opt/coach.yml --patch /opt/stream.yml \
+    3< <(printf '%s\0' --setenv VTEPILOT_MODEL_KEY "${VTEPILOT_MODEL_KEY:-local-only}")

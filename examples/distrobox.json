@@ -1,0 +1,15 @@
+{
+  "backend": "stdio",
+  "protocol": "dsh",
+  "harness": "",
+  "command": [
+    "/usr/bin/bash", "-ec",
+    "bin=$(readlink /proc/$PPID/exe); dir=${bin%/*}; [[ -f $dir/shell/bash.rc ]] || dir=$dir/../share/vtepilot; exec /usr/bin/bash \"$dir/agents/distrobox\" \"$1\"",
+    "vtepilot-host", ""
+  ],
+  "endpoint": "",
+  "model": "",
+  "context": 16384,
+  "output_bytes": 10000,
+  "auto_send": false
+}

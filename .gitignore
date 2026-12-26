@@ -1,0 +1,24 @@
+/build/
+/vtepilot
+/vtepilot-tui
+*.log
+
+# Local settings and credentials
+/config.json
+/config.*.json
+!/config.example.json
+/services.json
+/ssh.json
+.env
+.env.*
+/.aws/
+/.codex/
+/.agents/
+
+# Local development notes and test suites
+/AGENTS.md
+/Agent.md
+/tests/
+/desktop/test.cpp
+/desktop/test_files.cpp
+/desktop/test_ui.cpp

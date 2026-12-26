@@ -1,0 +1,13 @@
+# This patch runs inside the box. Keep profiles and sessions in vtepilot's
+# DSH_HOME while using the regular dsh credential store and its file lock.
+- id: credentials
+  config:
+    path: !!js "process.env.HOME + '/.dsh/.credentials.yaml'"
+# Account sign-in remains available through deepseek-auth. Do not load its
+# model adapter or fetch a cloud model catalog. Keep the API key binding for
+# Search so dsh still honors the configured DeepSeek deployment.
+- id: llm-deepseek-account
+  disabled: true
+- id: llm-deepseek
+  config:
+    models: []
